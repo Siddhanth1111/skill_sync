@@ -359,3 +359,6 @@ student features beyond what-if and roadmap.
 2. Use that to tune thresholds on the development split only, then build the silver set and fine-tune the judge (Phase 3).
 3. Postgres, pgvector, Alembic, a job queue and Docker Compose; cookie sessions and password reset.
 4. The recruiter features from the plan: comparison, shortlists with a decision log, knock-out filters.
+
+## Milestone 2 report (`docs/milestone2/`)
+`SkillSync Milestone 2 Report.pdf` is generated from measured runs: `python -m eval.synthetic docs/milestone2/data` (synthetic resumes), `docs/milestone2/collect.py` (timings, scoring, audits against a running backend), `docs/milestone2/ui_cases.mjs` (19 browser cases with screenshots), `docs/milestone2/diagrams.py`, then `docs/milestone2/build_report.py`. Red fields in the PDF (team names, stakeholder feedback, other members' log entries) must be filled in by the team.

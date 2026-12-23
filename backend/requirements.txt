@@ -16,3 +16,14 @@ psycopg[binary]>=3.1
 pytest>=8.0
 bcrypt>=4.1
 PyJWT>=2.8
+# Models and numerics (the "real" backend downloads the model weights on first use; MODEL_BACKEND=light needs none of the torch stack)
+numpy>=1.26
+scikit-learn>=1.4
+fairlearn>=0.10
+sentence-transformers>=3.0
+transformers>=4.40
+torch>=2.2
+# Tests and the Milestone 2 report
+pytest-cov>=5.0
+matplotlib>=3.8
+reportlab>=4.0,<4.3

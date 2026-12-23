@@ -1,0 +1,15 @@
+/Users/i_siddhant.chauhan/Desktop/skill_sync/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Some weights of the model checkpoint at microsoft/deberta-base-mnli were not used when initializing DebertaForSequenceClassification: ['config']
+- This IS expected if you are initializing DebertaForSequenceClassification from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing DebertaForSequenceClassification from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+ok   Query optimization and performance tuning     -> met        0.85 (expected met)
+ok   Strong knowledge of RDBMS                     -> met        0.85 (expected met)
+ok   CI/CD pipelines                               -> met        0.85 (expected met)
+ok   Stakeholder management                        -> unscored   - (expected unscored)
+ok   Machine learning                              -> partial    0.50 (expected partial)
+ok   Kafka                                         -> partial    0.35 (expected not_met/partial)
+ok   Python                                        -> not_met    0.00 (expected not_met)
+ok   3+ years of backend experience                -> met        1.00 (expected met)
+
+8 of 8 as expected (models: real)

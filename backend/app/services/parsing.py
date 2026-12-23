@@ -220,8 +220,9 @@ def extract_pdf(path: str, settings: Settings, ocr_page: Callable = ocr_pdf_page
         pages = doc.page_count
         native = [_page_text(p) for p in doc]
         total = sum(len(t.strip()) for t in native)
-        # A document with almost no text is OCRed in full; otherwise only the pages that need it.
-        wanted = [i for i, p in enumerate(doc) if total < settings.ocr_min_chars or _page_needs_ocr(native[i], p, settings)]
+        # Only the pages that need it are OCRed (per-page rule). A short but genuine text resume is never OCRed just
+        # because the whole document is small. `ocr_min_chars` only decides whether a failed OCR is fatal (below).
+        wanted = [i for i, p in enumerate(doc) if _page_needs_ocr(native[i], p, settings)]
         reader = functools.partial(ocr_page, psm=settings.ocr_psm) if ocr_page is ocr_pdf_page else ocr_page
         texts, confs, failed = list(native), [], 0
         for i in wanted:

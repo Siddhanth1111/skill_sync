@@ -15,3 +15,6 @@ dist/
 *.db-wal
 eval/gold/*.jsonl
 eval/results/
+docs/milestone2/run/
+docs/milestone2/data/
+*.pptx
