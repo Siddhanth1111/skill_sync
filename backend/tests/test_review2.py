@@ -83,6 +83,18 @@ def test_3_abstract_traits_are_soft_skills_and_carry_no_weight():
         assert finalize_requirement(JDRequirement(text=text, type="skill", importance="must")).kind == "hard_skill", text
 
 
+def test_3_a_model_that_lists_soft_skills_under_skills_does_not_turn_them_into_technologies():
+    """Found with real Llama output: it put 'debugging' and 'communication, teamwork' in the skills field, which kept
+    them scored and cost every candidate two must-haves."""
+    for text, skills in (("Strong debugging skills", ["debugging"]), ("Communication and teamwork", ["communication", "teamwork"]),
+                         ("Excellent communication skills", ["communication"])):
+        r = finalize_requirement(JDRequirement(text=text, type="skill", importance="must", skills=skills, kind="hard_skill"))
+        assert r.kind == "soft_skill" and weight_for(r.kind, r.importance, S) == 0, text
+    # a real technology in the same sentence keeps it a hard skill
+    r = finalize_requirement(JDRequirement(text="Strong SQL skills", type="skill", importance="must", skills=["SQL"], kind="hard_skill"))
+    assert r.kind == "hard_skill"
+
+
 # 4 -----------------------------------------------------------------------------------------------------
 def test_4_a_skill_only_listed_is_partial_and_work_evidence_is_met():
     r = req(1, "Oracle", skills=["oracle"])
@@ -160,3 +172,20 @@ def test_7_a_generic_line_backs_at_most_one_requirement_and_unsupported_rows_sho
     assert sum(1 for r in rows if r.quote) == 3 and all(r.hub for r in rows)  # one summary line backs all three: flagged
     nothing = run([req(9, "Kafka", skills=["kafka"])], units)[0]
     assert nothing.status == "not_met" and nothing.quote is None and nothing.sentence is None and not nothing.verified
+
+
+def test_reclassify_updates_jobs_created_by_an_older_version(client_factory, monkeypatch):
+    from app import cli
+    from app.db import Requirement
+    from tests.conftest import DownLLM
+    c = client_factory(DownLLM())
+    job = c.post("/jobs", json={"title": "x", "text": "Requirements\n- Strong debugging skills\n- Strong SQL skills\n"}).json()
+    with c.app.state.session_factory() as db:
+        for r in db.query(Requirement):  # simulate a job made before kinds existed
+            r.meta, r.weight = {"skills": ["debugging"] if "debugging" in r.text else ["sql"]}, 3.0
+        db.commit()
+    monkeypatch.setattr(cli, "get_settings", lambda: c.app.state.settings)
+    assert cli.reclassify() >= 1
+    with c.app.state.session_factory() as db:
+        got = {r.text: (r.meta["kind"], r.weight) for r in db.query(Requirement)}
+    assert got["Strong debugging skills"] == ("soft_skill", 0.0) and got["Strong SQL skills"][0] == "hard_skill"

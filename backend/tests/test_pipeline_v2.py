@@ -308,3 +308,12 @@ def test_wrong_evidence_button_stores_a_verdict_without_resume_text_and_exports_
     assert cli.export_gold(str(out)) == 1
     line = json.loads(out.read_text().splitlines()[0])
     assert line["judgement"] == "correct" and line["requirement"] and "pipeline_version" in line
+
+
+def test_a_short_text_resume_is_not_ocred_just_because_the_document_is_small(tmp_path):
+    """Found while measuring: two genuine text resumes under 200 characters were OCRed in full and flagged as scans."""
+    p = tmp_path / "short.pdf"
+    make_pdf(p, "Rohit Gupta\nrohit.g@example.com\n\nSKILLS\nSQL, MySQL, Python\n\nEDUCATION\nB.Tech in Electronics, 2024\n")
+    calls = []
+    doc = extract_pdf(str(p), Settings(model_backend="light"), lambda page, dpi: calls.append(1) or "")
+    assert not calls and not doc.ocr_used and "MySQL" in doc.text

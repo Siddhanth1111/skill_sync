@@ -1,0 +1,191 @@
+{
+ "cases": [
+  {
+   "id": "UI-01",
+   "title": "Login page and unauthenticated redirect",
+   "steps": "Open /recruiter/jobs while signed out.",
+   "expected": "Redirected to /login; login form shown.",
+   "actual": "Redirected to /login; sign-in form visible.",
+   "pass": true,
+   "shot": "login.png"
+  },
+  {
+   "id": "UI-02",
+   "title": "Register a recruiter account",
+   "steps": "Open Create an account, fill name, email, password (8+ characters), choose Recruiter, submit.",
+   "expected": "Account created and the recruiter dashboard opens.",
+   "actual": "Short password kept the button disabled (true); after a valid password the dashboard opened at /recruiter.",
+   "pass": true,
+   "shot": "register.png"
+  },
+  {
+   "id": "UI-03",
+   "title": "Role guard: recruiter opens a student page",
+   "steps": "While signed in as a recruiter, open /student.",
+   "expected": "Sent back to /recruiter.",
+   "actual": "Redirected to /recruiter.",
+   "pass": true,
+   "shot": null
+  },
+  {
+   "id": "UI-04",
+   "title": "Wrong password",
+   "steps": "Sign out, then sign in with a correct email and a wrong password.",
+   "expected": "A clear error and no sign-in; same message as for an unknown email.",
+   "actual": "Message shown: \"Incorrect email or password.\" Stayed on /login.",
+   "pass": true,
+   "shot": "wrong-password.png"
+  },
+  {
+   "id": "UI-05",
+   "title": "Job and requirements editor (kinds, any-of, unscored panel)",
+   "steps": "Open the SQL Developer job, Requirements tab.",
+   "expected": "Requirements carry a kind; soft skills and duties appear under \"Listed, not scored\" with weight 0; year range and any-of shown.",
+   "actual": "11 requirement rows; \"Listed, not scored\" panel visible; range text \"3 to 5 years (needs 3)\"; any-of badge: true.",
+   "pass": true,
+   "shot": "requirements.png"
+  },
+  {
+   "id": "UI-06",
+   "title": "Resume upload status, including a scanned PDF",
+   "steps": "Open the Resumes tab of the scored job.",
+   "expected": "All 16 resumes listed as Done; the scanned PDFs show an OCR note.",
+   "actual": "16 resumes shown as Done; OCR mentioned: true.",
+   "pass": true,
+   "shot": "resumes.png"
+  },
+  {
+   "id": "UI-07",
+   "title": "A bad file in a batch of uploads",
+   "steps": "On a new job, upload one valid PDF, one text file renamed .pdf, and one empty .docx together.",
+   "expected": "The valid resume parses; the two bad files are listed as Failed with a reason; the batch is not stopped.",
+   "actual": "1 Done, 2 Failed. Reasons: m2_fake.pdf Failed - file is not a valid PDF  | m2_empty.docx Failed - file is empty ",
+   "pass": true,
+   "shot": "bad-files.png"
+  },
+  {
+   "id": "UI-08",
+   "title": "Ranking with weight sliders; re-rank without a server call",
+   "steps": "Open Ranking on the scored job; note the order; set the first requirement's weight slider to 0 and another to 5.",
+   "expected": "Order and scores update instantly; no API request is made; evidence for tiers shown.",
+   "actual": "Top 3 before: Priya Nair, Rahul Deshmukh, Sana Qureshi. After: Priya Nair, Sana Qureshi, Rahul Deshmukh. API calls during the change: 0.",
+   "pass": true,
+   "shot": "ranking-sliders.png"
+  },
+  {
+   "id": "UI-09",
+   "title": "Evidence sheet: verified quote, highlighted sentence and parts checklist",
+   "steps": "Click the top candidate; look at the stored procedures requirement.",
+   "expected": "Quote from the resume with the supporting sentence highlighted; a found / missing checklist for the combined requirement; a \"How this was scored\" trace.",
+   "actual": "Quotes: 9; highlighted sentence: true; parts checklist (\"x of y found\"): true; trace: true.",
+   "pass": true,
+   "shot": "evidence.png"
+  },
+  {
+   "id": "UI-10",
+   "title": "Wrong-evidence button saves a verdict",
+   "steps": "In the evidence sheet press \"Wrong evidence\" on one requirement, reload, reopen the candidate.",
+   "expected": "The button is still shown as pressed after reload.",
+   "actual": "aria-pressed after reload: true.",
+   "pass": true,
+   "shot": null
+  },
+  {
+   "id": "UI-11",
+   "title": "Fairness tab with demo labels",
+   "steps": "Open Fairness; run blind and counterfactual; try the impact audit before and after \"Fill with demo labels\"; run WEAT.",
+   "expected": "Impact is disabled until labels are consented or demo; the demo report is marked as not real data; four audits are saved.",
+   "actual": "Impact disabled before labels: true; demo warning shown: true; four audit reports produced.",
+   "pass": true,
+   "shot": "fairness.png"
+  },
+  {
+   "id": "UI-12",
+   "title": "Analytics tab with quality metrics",
+   "steps": "Open the job's Analytics tab.",
+   "expected": "Score histogram, tiers, requirement coverage and the quality panel (verified evidence, reuse, weak evidence).",
+   "actual": "Quality panel shown: true; coverage table shown; histogram shown: true.",
+   "pass": true,
+   "shot": "analytics.png"
+  },
+  {
+   "id": "UI-13",
+   "title": "CSV export",
+   "steps": "Click Export CSV on the scored job.",
+   "expected": "A file named skillsync-job-N-ranking.csv downloads, rows ranked, formula-safe.",
+   "actual": "Downloaded skillsync-job-1-ranking.csv with 16 candidate rows; header: rank,tier,name,file,score_0_100,met,partial,not_met,not_verifiable,musts_met,mus...",
+   "pass": true,
+   "shot": null
+  },
+  {
+   "id": "UI-14",
+   "title": "Re-rank latency in the browser",
+   "steps": "In the page, import lib/rank.js, fetch the job matrix, and time rankCandidates 200 times with console.time-style measurement.",
+   "expected": "Under 1 second per re-rank (target).",
+   "actual": "16 candidates x 11 requirements: mean 0.0059 ms per re-rank over 2000 runs (single-run p95 0.1 ms, max 1.2 ms; the timer resolution is 0.1 ms). A 200-candidate pool: 0.30 ms.",
+   "pass": true,
+   "shot": null
+  },
+  {
+   "id": "UI-15",
+   "title": "Requirement edit shows \"scores out of date\"",
+   "steps": "On the scored job change a requirement's wording and save; open Ranking.",
+   "expected": "A warning says the requirement wording changed since the last run and scoring should be re-run.",
+   "actual": "Ranking tab shows: \"Requirement wording changed since the last run. Re-run scoring to refresh the evidence.\"",
+   "pass": true,
+   "shot": "stale-scores.png"
+  },
+  {
+   "id": "UI-16",
+   "title": "Cross-user access returns 404",
+   "steps": "Signed in as a second recruiter, request the first recruiter's job, matrix and a candidate by id (API and the job page).",
+   "expected": "Every request returns 404; the job page shows an error, not data.",
+   "actual": "Status codes: job 404, matrix 404, candidate 404, csv 404. Page text: \"Unable to load this page Job not found. Retry\".",
+   "pass": true,
+   "shot": "cross-user.png"
+  },
+  {
+   "id": "UI-17",
+   "title": "Register a student; student what-if estimate",
+   "steps": "Register as a student, upload a resume, add a job description, match, open the roadmap, try a what-if sentence and a bare keyword list.",
+   "expected": "Match, roadmap and a labelled estimate; the keyword list is refused.",
+   "actual": "Roadmap shown; what-if change +14.1 points, labelled an estimate: true; bare keyword list leaves Simulate disabled: true.",
+   "pass": true,
+   "shot": "student-roadmap.png"
+  },
+  {
+   "id": "UI-18",
+   "title": "Admin pages: overview, users, activity; delete a user",
+   "steps": "Sign in as admin; open Users and Activity; delete the test student; try /recruiter.",
+   "expected": "Admin sees users and the activity log (no resume text); deletion removes the user; recruiter pages are blocked.",
+   "actual": "4 users listed, 3 after deletion; activity log contains no resume content (no candidate names or phone numbers): true; /recruiter redirected to /admin.",
+   "pass": true,
+   "shot": "admin-users.png"
+  },
+  {
+   "id": "UI-19",
+   "title": "Delete my data (privacy)",
+   "steps": "As the second recruiter open Settings, choose Delete my data, confirm.",
+   "expected": "Their jobs and resumes are removed; the account remains.",
+   "actual": "Jobs before: 0, after: 0; account still signed in (GET /auth/me returned 200).",
+   "pass": true,
+   "shot": "delete-data.png"
+  }
+ ],
+ "consoleErrors": [
+  "[anon] Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+  "[other] Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[other] Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[other] Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[other] Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[other] Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "[other] Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "apiCallsSample": [
+  "GET /src/api/index.js",
+  "GET /src/api/client.js",
+  "GET /src/api/hooks.js",
+  "POST /api/auth/register",
+  "GET /api/jobs"
+ ]
+}

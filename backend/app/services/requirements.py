@@ -132,6 +132,11 @@ def finalize_requirement(r: JDRequirement, duty_hint: bool = False) -> JDRequire
         kind = derived  # the model called a soft skill or duty a hard skill but no skill is named
     elif kind in ("soft_skill", "duty") and derived == "hard_skill" and skills:
         kind = "hard_skill"
+    # A model often lists 'communication' or 'debugging' under skills, which would make them look like technologies.
+    # What counts is whether the ontology recognises a technology in the text itself.
+    if (kind == "hard_skill" and derived not in ("education", "experience") and not find_skills(r.text)
+            and (SOFT_RE.search(r.text) or TRAIT_RE.match(r.text.strip()))):
+        kind = "soft_skill"
     type_ = {"education": "education", "experience": "experience"}.get(kind, "skill")
     if kind == "hard_skill" and len(skills) < 2:  # a combined requirement: each part is checked on its own
         parts = split_parts(r.text)
